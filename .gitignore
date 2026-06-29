@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Local databases
+*.sqlite
+database.sqlite
+backend/database.sqlite
+
+# Production build outputs
+dist/
+frontend/dist/
+
+# Env secrets
+.env
+backend/.env
+
+# OS Files
+.DS_Store
+Thumbs.db

@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 const db = require('./config/db');
 
 // Load environment variables
@@ -96,10 +97,29 @@ app.get('/api/dashboard/stats', verifyToken, adminOnly, async (req, res) => {
   }
 });
 
-// Root route
-app.get('/', (req, res) => {
-  res.send('Transport Route Management System API server is active.');
-});
+// Serve static assets in production
+if (process.env.NODE_ENV === 'production') {
+  const fs = require('fs');
+  const distPath = path.join(__dirname, '../frontend/dist');
+  const indexHtmlPath = path.join(distPath, 'index.html');
+  
+  if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath));
+  }
+  
+  app.get('*', (req, res) => {
+    if (!req.path.startsWith('/api') && fs.existsSync(indexHtmlPath)) {
+      res.sendFile(indexHtmlPath);
+    } else {
+      res.send('Transport Route Management System API server is active.');
+    }
+  });
+} else {
+  // Root route
+  app.get('/', (req, res) => {
+    res.send('Transport Route Management System API server is active.');
+  });
+}
 
 // Initialize Express Listening
 app.listen(PORT, () => {
